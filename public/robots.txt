@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://prabhtheone.me/sitemap.xml
