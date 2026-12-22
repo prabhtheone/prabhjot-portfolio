@@ -1,4 +1,4 @@
-:root{--paper:#f3ecdd;--card:#fbf7ee;--ink:#15151a;--text:#1c1b19;--mute:#6b665c;--grid:#ddd3be;--tomato:#b5573a;--cobalt:#1d4f8c;--emerald:#3d6b4f;--wc:var(--ink);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--paper:#f3ecdd;--card:#fbf7ee;--ink:#15151a;--text:#1c1b19;--mute:#6b665c;--grid:#ddd3be;--tomato:#a94e32;--cobalt:#1d4f8c;--emerald:#3d6b4f;--wc:var(--ink);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--text);font:400 17px/1.65 Figtree,system-ui,sans-serif;overflow-x:hidden;background-image:radial-gradient(var(--grid) 1px,transparent 1.2px);background-size:26px 26px}

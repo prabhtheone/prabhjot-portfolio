@@ -17,12 +17,12 @@ if(SUPABASE_CONFIGURED){setLoading(true);setLoadErr(false);try{setItems((await f
 else{try{setItems((JSON.parse(localStorage.getItem('traces')||'[]') as unknown[]).filter(isPng))}catch{setItems([])}}},[])
 useEffect(()=>{void loadGallery()},[loadGallery])
 const pt=(e:React.PointerEvent)=>{const r=cv.current!.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
-const down=(e:React.PointerEvent)=>{e.preventDefault();try{cv.current!.setPointerCapture(e.pointerId)}catch{/* ignore */}const q=s.current,[x,y]=pt(e)
+const down=(e:React.PointerEvent)=>{if(!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();try{cv.current!.setPointerCapture(e.pointerId)}catch{/* ignore */}const q=s.current,[x,y]=pt(e)
 q.down=true;q.lx=q.mx=x;q.ly=q.my=y;q.w=1.6;const c=ctx();c.beginPath();c.arc(x,y,1.5,0,7);c.fill();q.ink=true;setMsg('')}
-const move=(e:React.PointerEvent)=>{const q=s.current;if(!q.down)return;e.preventDefault();const[x,y]=pt(e),v=Math.hypot(x-q.lx,y-q.ly)
+const move=(e:React.PointerEvent)=>{const q=s.current;if(!q.down)return;e.preventDefault();const[x,y]=pt(e),b=cv.current!.getBoundingClientRect();if(x<0||y<0||x>b.width||y>b.height){q.down=false;return}const v=Math.hypot(x-q.lx,y-q.ly)
 const pr=e.pointerType==='pen'?1+e.pressure*3:3.6,tw=Math.min(4.2,Math.max(1.1,pr-v*.09));q.w+=(tw-q.w)*.3;q.len+=v
 const nx=(q.lx+x)/2,ny=(q.ly+y)/2,c=ctx();c.lineWidth=q.w;c.beginPath();c.moveTo(q.mx,q.my);c.quadraticCurveTo(q.lx,q.ly,nx,ny);c.stroke();q.mx=nx;q.my=ny;q.lx=x;q.ly=y}
-const up=()=>{s.current.down=false}
+const up=(e:React.PointerEvent)=>{s.current.down=false;try{if(cv.current?.hasPointerCapture(e.pointerId))cv.current.releasePointerCapture(e.pointerId)}catch{/* ignore */}}
 const clear=()=>{const c=cv.current!;const x=ctx();x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.restore();s.current.ink=false;s.current.len=0}
 const retry=()=>{clear();setMsg('');cv.current?.focus()}
 const submit=async()=>{if(busy)return
@@ -38,7 +38,7 @@ try{await submitSignature(png);try{localStorage.setItem('gbLast',String(Date.now
 catch(e){setMsg(/rate/i.test((e as Error).message)?'You have signed a few times recently. Please try again later.':'Sorry, your trace could not be sent. Please try again in a moment.')}
 setBusy(false)}
 return <>
-<div className="gb"><canvas id="gpad" ref={cv} tabIndex={0} role="img" aria-label="Signature pad. Draw your signature with a mouse, trackpad, stylus or finger." onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}/>
+<div className="gb"><canvas id="gpad" ref={cv} tabIndex={0} role="img" aria-label="Signature pad. Draw your signature with a mouse, trackpad, stylus or finger." onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up}/>
 <span className="gline" aria-hidden="true">✕ sign here</span>{stampOn&&<div className="stamp go" key={stampKey} aria-hidden="true">trace<br/>left</div>}</div>
 <div className="gbtn"><button className="cta p" type="button" onClick={submit} disabled={busy}>Leave my trace</button><button className="cta" type="button" onClick={retry}>Clear and retry</button></div>
 <p className="gmsg" role="status" aria-live="polite">{msg}</p>

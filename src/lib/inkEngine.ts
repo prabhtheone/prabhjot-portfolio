@@ -1,5 +1,5 @@
 // @ts-nocheck
-// Scroll-driven fountain-pen engine (hero calligraphy, scroll writing, pen, ink bottle, hero doodle).
+// Scroll-driven fountain-pen engine (hero calligraphy, scroll writing, pen, ink bottle).
 // Ported unchanged in behaviour from the approved artifact; guestbook and projects live in React components.
 
 export function startInk():()=>void{const offs:any[]=[];const on=(t:any,e:string,f:any,o?:any)=>{t.addEventListener(e,f,o);offs.push(()=>t.removeEventListener(e,f,o))};let raf=0,dead=false;
@@ -83,22 +83,17 @@ if(tgt&&!RM){const k=intro?1:.14;px=intro?tgt[0]:px+(tgt[0]-px)*k;py=intro?tgt[1
 $('#nav').classList.toggle('sc',sy>40)}
 $$('section:not(#hero)').forEach((s,i)=>s.dataset.n='0'+(i+1));
 $('#bottle').addEventListener('click',()=>{if(over||intro)return;const b=$('#bottle').getBoundingClientRect();over=[b.left+b.width*.5,b.top+34,0];setTimeout(()=>{ci=(ci+1)%4;try{localStorage.setItem('inkci',ci)}catch(e){}bottleFill();$('#bottle').classList.add('dip');over=[b.left+b.width*.5,b.top-30,1]},900);setTimeout(()=>{$('#bottle').classList.remove('dip');over=null},1700)});
-/* doodle */
-const dc=$('#doodle'),dx=dc.getContext('2d'),hero=$('#hero');let dd=false,lx,ly,has=false;
-function sizeD(){const r=hero.getBoundingClientRect(),d=devicePixelRatio||1;dc.width=r.width*d;dc.height=r.height*d;dx.setTransform(d,0,0,d,0,0)}
-hero.addEventListener('pointerdown',e=>{if(e.pointerType=='touch'||intro||e.target.closest('a,button'))return;dd=true;const r=hero.getBoundingClientRect();lx=e.clientX-r.left;ly=e.clientY-r.top});
-on(window,'pointermove',e=>{if(!dd)return;const r=hero.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,v=Math.hypot(x-lx,y-ly);dx.strokeStyle=col();dx.lineCap='round';dx.lineWidth=clamp(5-v*.12,1.4,4.5);dx.beginPath();dx.moveTo(lx,ly);dx.lineTo(x,y);dx.stroke();lx=x;ly=y;over=[e.clientX,e.clientY,0];if(!has){has=true;$('#clear').style.display='block'}});
-on(window,'pointerup',()=>{if(dd){dd=false;over=null}});
-$('#clear').addEventListener('click',()=>{dx.clearRect(0,0,dc.width,dc.height);has=false;$('#clear').style.display='none'});
+const hero=$('#hero');
 const st=$('#stage');if(!RM&&matchMedia('(hover:hover) and (min-width:900px)').matches)hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();st.style.setProperty('--mx',((e.clientX-r.left)/r.width-.5)*2);st.style.setProperty('--my',((e.clientY-r.top)/r.height-.5)*2)});
 /* init */
-let rt;function re(){lsy=-1;measure();sizeWord();sizeD()}
+let rt;function re(){lsy=-1;measure();sizeWord()}
 on(window,'resize',()=>{clearTimeout(rt);rt=setTimeout(re,150)});
 Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,1200))]).then(()=>{if(dead)return;re();if(RM){finishIntro();sizeWord()}else raf=requestAnimationFrame(frame)});
 on(window,'load',re);
 // Re-measure whenever layout can have moved (fonts, images, expanded sections, resize) and after scrolling settles, so cached pen/ink positions never go stale.
 const rm=()=>{lsy=-1;measure()};let rt2=0,sst=0;
 const ro=new ResizeObserver(()=>{clearTimeout(rt2);rt2=setTimeout(rm,120)});ro.observe(document.body);offs.push(()=>{ro.disconnect();clearTimeout(rt2);clearTimeout(sst)});
+on(window,'keydown',e=>{if(e.key==='Tab')finishIntro()});
 on(window,'scroll',()=>{clearTimeout(sst);sst=setTimeout(rm,300)},{passive:true});
 if(document.fonts)on(document.fonts,'loadingdone',()=>setTimeout(rm,50));
 on(window,'ink:remeasure',()=>setTimeout(rm,0));
