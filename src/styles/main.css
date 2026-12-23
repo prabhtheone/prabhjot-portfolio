@@ -139,3 +139,7 @@ h1{font-size:clamp(26px,3.6vw,50px);max-width:24ch;margin:10px auto 14px}
 .skip{position:fixed;left:8px;top:-60px;z-index:100;background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:6px}.skip:focus{top:8px}
 .measuring .c{transform:none!important;transition:none!important;filter:none!important}
 .label .c{color:var(--tomato)}
+@media(max-width:700px){.grid,.prs{grid-template-columns:minmax(0,1fr)}.card{min-width:0}.pr .t{overflow-wrap:anywhere}}
+@media(max-width:700px){.card h3{font-size:30px}.card h3 .w{white-space:normal;overflow-wrap:anywhere}}
+@media(max-width:700px){#contact .cta.p{font-size:18px!important;padding:14px 24px!important}#contact svg[viewBox="0 0 40 36"]{right:-2px!important;top:-40px!important}}
+@media(max-width:480px){nav{padding:10px 14px}nav .hand{font-size:22px!important;white-space:nowrap}nav .cta{padding:8px 14px;font-size:14px;white-space:nowrap}}

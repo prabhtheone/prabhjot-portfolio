@@ -46,7 +46,7 @@ for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t,f=(a,b,c,d)=>.5*(2*b+(-a+c)*t+(2
 o.forEach((s,i)=>{const n=o[Math.min(i+1,o.length-1)],pr=o[Math.max(i-1,0)];const a=Math.atan2(n.y-pr.y,n.x-pr.x);s.w=.8+3.4*Math.abs(Math.sin(a-NIB));if(i<4||i>o.length-5)s.w*=1.25;S.push(s)})});
 let drawn=0,heroC=null;
 function sizeWord(){const r=wc.getBoundingClientRect(),d=devicePixelRatio||1;wc.width=r.width*d;wc.height=r.height*d;wx.setTransform(r.width/760*d,0,0,r.width/760*d,41*r.width/760*d,0);const was=drawn;drawn=0;drawTo(was)}
-function drawTo(n){wx.fillStyle=heroC||(heroC=col());for(let i=drawn;i<n&&i<S.length;i++){const s=S[i];if(s.up)continue;wx.beginPath();wx.ellipse(s.x,s.y,s.w*1.7,.9,NIB,0,7);wx.fill()}drawn=Math.max(drawn,Math.min(n,S.length))}
+function drawTo(n){wx.fillStyle=heroC||(heroC=col());const m=Math.min(Math.floor(n),S.length);for(let i=drawn;i<m;i++){const s=S[i];if(!s||s.up)continue;wx.beginPath();wx.ellipse(s.x,s.y,s.w*1.7,.9,NIB,0,7);wx.fill()}drawn=Math.max(drawn,m)}
 const gr=$('#greet');let intro=!RM,t0=0;
 function sampleXY(i){const s=S[clamp(Math.floor(i),0,S.length-1)],r=wc.getBoundingClientRect(),k=r.width/760;return [r.left+(s.x+41)*k,r.top+s.y*k,s.up]}
 function finishIntro(){if(!intro)return;intro=false;gr.style.clipPath='none';drawTo(S.length);$$('[data-r]').forEach(e=>e.classList.add('on'));$('#nav').classList.add('on')}
@@ -68,7 +68,7 @@ function prog(p,a,b){return clamp((vh*a-(p.top-scrollY))/(p.h*b+vh*.5))}
 const Q=document.createElementNS('http://www.w3.org/2000/svg','svg');
 let lsy=-1;function frame(now){if(dead)return;raf=requestAnimationFrame(frame);if(!intro&&!over&&tgt&&scrollY===lsy&&Math.abs(tgt[0]-px)<.4&&Math.abs(tgt[1]-py)<.4&&Math.abs((tgt[2]||0)-lift)<.03)return;lsy=scrollY;
 if(intro&&scrollY>30)finishIntro();
-if(intro){if(!t0)t0=now;introStep(now)}
+if(intro){if(!t0)t0=now;try{introStep(now)}catch(err){console.error(err);finishIntro()}}
 let act=null,ap=0;const sy=scrollY;
 if(!intro||sy>0){for(const p of pieces){const pr=p.kind=='w'?prog(p,.8,.35):clamp((vh*.82-(p.top-sy))/(p.h*.6+vh*.42));p.p=pr;
 if(p.kind=='w'){const n=Math.round(pr*p.ch.length);if(n!=p.n){if(n>0&&p.n==0)p.el.style.setProperty('--wc',col());p.ch.forEach((c,i)=>c.classList.toggle('on',i<n));p.n=n}}
@@ -94,6 +94,7 @@ on(window,'load',re);
 const rm=()=>{lsy=-1;measure()};let rt2=0,sst=0;
 const ro=new ResizeObserver(()=>{clearTimeout(rt2);rt2=setTimeout(rm,120)});ro.observe(document.body);offs.push(()=>{ro.disconnect();clearTimeout(rt2);clearTimeout(sst)});
 on(window,'keydown',e=>{if(e.key==='Tab')finishIntro()});
+const failSafe=setTimeout(()=>{if(intro)finishIntro()},30000);offs.push(()=>clearTimeout(failSafe));
 on(window,'scroll',()=>{clearTimeout(sst);sst=setTimeout(rm,300)},{passive:true});
 if(document.fonts)on(document.fonts,'loadingdone',()=>setTimeout(rm,50));
 on(window,'ink:remeasure',()=>setTimeout(rm,0));
